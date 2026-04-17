@@ -576,7 +576,15 @@ def generate_markdown_report(
             if kb_link:
                 lines.append(f" - 知识库链接：{kb_link}")
 
-            if ticket_id:
+            db_commit_count = t.get('代码提交记录', '')
+            if db_commit_count in (None, '') and ticket_id:
+                db_commit_count = daily_task_fields.get(ticket_id, {}).get('代码提交记录', '')
+            if db_commit_count not in (None, ''):
+                try:
+                    lines.append(f" - 代码提交记录：{int(db_commit_count)}次")
+                except Exception:
+                    lines.append(f" - 代码提交记录：{db_commit_count}次")
+            elif ticket_id:
                 task_commits = [c for c in commits if ticket_id in extract_task_ids(c.get("title", ""))]
                 commit_count = len(task_commits)
                 lines.append(f" - 代码提交记录：{commit_count}次")
